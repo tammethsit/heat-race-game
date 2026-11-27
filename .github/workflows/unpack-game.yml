@@ -1,0 +1,35 @@
+name: Unpack heat race game
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/unpack-game.yml'
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract uploaded game
+        run: |
+          python3 - <<'PY'
+          import zipfile, pathlib
+          files=list(pathlib.Path('.').glob('*.zip'))
+          assert files, "Game ZIP not found"
+          with zipfile.ZipFile(files[0]) as z:
+              for info in z.infolist():
+                  path=pathlib.PurePosixPath(info.filename)
+                  assert not path.is_absolute() and '..' not in path.parts
+              z.extractall('.')
+          assert pathlib.Path('server.js').exists()
+          assert pathlib.Path('package.json').exists()
+          assert pathlib.Path('public/index.html').exists()
+          PY
+      - name: Commit extracted game files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A server.js package.json render.yaml public README.md
+          git commit -m "Unpack online heat race game" || echo "No changes needed"
+          git push

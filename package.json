@@ -1,0 +1,1 @@
+{"name":"heat-race-physics-classroom","version":"1.0.0","private":true,"description":"Live classroom two-team heat and phase change quiz","scripts":{"start":"node server.js"},"engines":{"node":">=18"}}
